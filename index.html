@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Droplet Chip Calculator · Generation, Picoinjection and Sorting</title>
@@ -14,8 +14,19 @@
 .panel select{display:block;width:100%;margin-top:4px;border:1px solid #bdceca;border-radius:6px;padding:6px;color:var(--ink);background:#fbfcfa;font:inherit}.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 15px}.jump a,.example{display:inline-block;font:600 13px/1.5 inherit;font-family:inherit;font-size:13px;color:var(--green);text-decoration:none;border:1px solid #bdceca;border-radius:6px;background:white;padding:5px 10px}.jump a:hover,.example:hover{background:#e1f2e9}.assay{scroll-margin-top:12px}.assay .sub{margin:4px 0 12px}.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px}.inputs .field{margin:0}.inputs select{font:inherit;color:var(--ink);width:100%;height:35px;border:1px solid #bdceca;border-radius:6px;background:#fbfcfa}.assay h3{margin:16px 0 7px}.assay summary{font-size:14px}.assay details{margin:12px 0;padding:10px 14px}.live{margin-top:12px}.live:empty{margin:0}.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:9px 0}.readout{background:#f0f6f2;border-radius:6px;padding:10px}.readout span{display:block;color:#496463;font-size:12px}.readout b{display:block;color:var(--green);font:600 19px/1.45 var(--mono);overflow-wrap:anywhere}.readout.emphasis{background:#e5eee9;border-left:3px solid var(--green)}.readout.warn{background:#faf0de;border-left:3px solid #a4691a}.readout.warn b{color:#93530a}.distbar{display:flex;height:13px;border-radius:4px;overflow:hidden;margin:12px 0 5px}.distbar span{height:100%}.minihelp{color:var(--muted);font-size:13px;margin-top:8px}.badinput{color:#9a3e18;background:#fff2e2;padding:9px;border-radius:5px}.assay th,.assay td{padding:7px 8px}.assay table td.num{text-align:right}.formulas{background:#f7f8f4;border-left:2px solid #acbdb4;padding:7px 11px;font-size:13px;margin-top:10px}.minihelp a{margin-left:4px}.finebar{height:6px;background:#dee9e2;width:70px;border-radius:3px;overflow:hidden}.finebar i{display:block;background:#3f8a78;height:100%}.example{margin:7px 7px 0 0}.assay{min-width:0}main>div{min-width:0}@media(max-width:500px){.inputs{grid-template-columns:1fr 1fr}.assay .readout b{font-size:16px}.jump{gap:5px}}
 header .wrap>div:first-child{min-width:0}.tabs{flex-wrap:wrap}.metric label,.assay .field,.stage h3{overflow-wrap:break-word}@media(max-width:650px){header .wrap{flex-wrap:wrap}.metrics{grid-template-columns:1fr}.metric .big{font-size:24px}}
 .actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.actions a{color:white;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}@media(max-width:560px){header .wrap{flex-wrap:wrap}}
-</style></head>
-<body><header><div class="wrap"><div><h1>Droplet Chip Calculator</h1><p>Droplet generation → Optional thermal lysis → Picoinjection → Fluorescence-activated sorting</p></div><div class="actions"><a lang="zh-CN" hreflang="zh-CN" href="zh.html">简体中文</a><button id="reset">Reset defaults</button></div></div></header>
+</style>
+<style>
+.actions .languages{display:inline-flex;border:1px solid #a5c9c5;border-radius:7px;padding:2px;gap:2px;align-items:stretch}
+.actions .languages button{padding:4px 10px;border:0;border-radius:4px;background:transparent;color:#fff;font:600 14px/1.5 system-ui,sans-serif;white-space:nowrap}
+.actions .languages button[aria-pressed="true"]{background:#eef9f4;color:#143d3f}
+.actions .languages button:focus-visible{outline:2px solid #ffc776;outline-offset:1px}
+@media(max-width:650px){.actions{gap:8px}header .wrap{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div id="calculator"></div>
+<noscript>请启用 JavaScript 使用计算器。 Enable JavaScript to use the calculator.</noscript>
+<template id="view-en"><header><div class="wrap"><div><h1>Droplet Chip Calculator</h1><p>Droplet generation → Optional thermal lysis → Picoinjection → Fluorescence-activated sorting</p></div><div class="actions"><div class="languages" role="group" aria-label="Interface language"><button type="button" data-lang="zh" lang="zh-Hans" aria-pressed="false">中文</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></div><button id="reset">Reset defaults</button></div></div></header>
 <main class="wrap"><aside class="panel"><h2>Experimental settings</h2>
 <div class="group"><h3>Droplet generation</h3><p class="sub">Measured in a 35 × 35 µm channel: approximately 39–41 µm droplets.</p></div><label class="field">Initial equivalent spherical diameter<div class="entry"><input id="d" type="number" min="1" max="1000" step="any" value="40" required><span>µm</span></div></label>
 <div class="shortcut" aria-label="Common initial diameters"><button data-size="39">39</button><button data-size="40">40</button><button data-size="41">41</button><button data-size="42">42</button></div>
@@ -52,7 +63,48 @@ header .wrap>div:first-child{min-width:0}.tabs{flex-wrap:wrap}.metric label,.ass
 <li>Kayaku SU-8 3000 datasheet, p. 2, Fig. 1. The manufacturer’s curve gives an estimated thickness of 35 µm for SU-8 3025 at 2000 rpm. <a href="https://kayakuam.com/wp-content/uploads/2020/07/KAM-SU-8-3000-Datasheet-7.10-final.pdf" target="_blank" rel="noopener">Spin curve</a></li>
 <li>Abate et al., <i>Physical Review E</i> (2009), inlet geometry and droplet formation. <a href="https://doi.org/10.1103/PhysRevE.80.026310" target="_blank" rel="noopener">Article</a></li></ul></details>
 </div></main>
+</template>
+<template id="view-zh"><header><div class="wrap"><div><h1>液滴芯片计算器</h1><p>液滴生成 → 可选热裂解 → 皮升注射 → 荧光分选</p></div><div class="actions"><div class="languages" role="group" aria-label="界面语言"><button type="button" data-lang="zh" lang="zh-Hans" aria-pressed="true">中文</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div><button id="reset">恢复默认值</button></div></div></header>
+<main class="wrap"><aside class="panel"><h2>实验条件</h2>
+<div class="group"><h3>液滴生成</h3><p class="sub">实测条件：通道 35 × 35 µm，滴径约 39–41 µm。</p></div><label class="field">生成液滴的等效球径<div class="entry"><input id="d" type="number" min="1" max="1000" step="any" value="40" required><span>µm</span></div></label>
+<div class="shortcut" aria-label="常用初始直径"><button data-size="39">39</button><button data-size="40">40</button><button data-size="41">41</button><button data-size="42">42</button></div>
+<label class="field" for="sampleFlow">生成 · 细胞悬液流量<div class="entry"><input id="sampleFlow" type="number" aria-label="生成 · 细胞悬液流量" min="0" max="100000" step="any" value="400" required><span>µL/h</span></div></label><label class="field" for="reagentFlow">生成 · 缓冲液流量<div class="entry"><input id="reagentFlow" type="number" aria-label="生成 · 缓冲液流量" min="0" max="100000" step="any" value="400" required><span>µL/h</span></div></label><p class="note" id="totalFlowNote"></p><label class="field" for="genOilMode">生成油相控制<select id="genOilMode"><option value="ratio">跟随总水相 × 2</option><option value="manual">手动设置油相流量</option></select></label><label class="field">生成油相流量<div class="entry"><input type="number" id="genOil" aria-label="生成油相流量" min="0.01" max="100000" step="any" value="1600" required><span>µL/h</span></div></label><label class="field">累计生成时间<div class="entry"><input type="number" id="duration" aria-label="累计生成时间" min="0.001" max="100000" step="any" value="1" required><span>h</span></div></label><div class="group"><label class="toggle" for="heat">加热裂解<input type="checkbox" id="heat"></label>
+<label class="field">加热后直径保留率<div class="entry"><input id="retain" type="number" min="1" max="100" step="any" value="85" required disabled><span>%</span></div></label><p class="note" id="heatNote"></p></div>
+<div class="group"><h3>皮升注射流速</h3>
+<label class="field">紧密堆积乳液总流量<div class="entry"><input type="number" id="feed" min="0.01" max="100000" step="any" value="150" required><span>µL/h</span></div></label>
+<label class="field">注射试剂流量<div class="entry"><input type="number" id="inj" min="0" max="100000" step="any" value="75" required><span>µL/h</span></div></label>
+<label class="field">间隔油流量<div class="entry"><input type="number" id="oil" min="0" max="100000" step="any" value="240" required><span>µL/h</span></div></label>
+<p class="note">乳液总流量包含滴间油。假设注射前液滴重新达到等径球最密堆积，水相占 74.05%，泵入的试剂均匀进入所有液滴。</p></div></aside>
+<div><nav class="jump" aria-label="跳转至计算模块"><a href="#loading">细胞装载与 λ</a><a href="#fads">FADS 阳性与误收</a><a href="#recovery">单细胞通量</a><a href="#dpcr">数字 PCR</a></nav><div class="alert" id="err" role="alert" hidden></div><div id="results">
+<section class="metrics" aria-live="polite"><div class="metric"><label>注射后体积</label><div class="big"><span id="outV"></span><span class="unit">pL</span></div><div class="sub" id="dose"></div></div>
+<div class="metric"><label>分选入口等效球径</label><div class="big"><span id="outD"></span><span class="unit">µm</span></div><div class="sub">由注射后体积换算</div></div>
+<div class="metric"><label>注射试剂稀释倍数</label><div class="big"><span id="dil"></span><span class="unit">倍</span></div><div class="sub" id="conc"></div></div></section>
+<article><div class="sectionhead"><h2>液滴生成通量</h2><small>按全部水相成滴估算</small></div><div class="throughput">
+<div><small>水相液滴产量</small><b id="yieldAq"></b><span class="sub">µL/h · 滴内水相</span></div><div><small>乳液总产量</small><b id="yieldEm"></b><span class="sub">µL/h · 含连续油相</span></div><div><small>每小时生成</small><b id="yieldCount"></b><span class="sub">万滴/h</span></div></div><p id="yieldSummary" class="note"></p></article>
+<article><div class="sectionhead"><h2>单滴体积变化</h2><small>球形直径与通道内俯视尺寸分别显示</small></div><div class="flow" id="flow"></div><div class="terminal"><div>皮升注射 · 重注入段<br><b id="picLength"></b><small> µm 轴向长度</small></div><div>液滴分选 · 重注入段<br><b id="sortLength"></b><small> µm 轴向长度</small></div></div></article>
+</div>
+<article><div class="tabs" role="tablist" aria-label="计算明细"><button id="tab-geo" role="tab" aria-controls="geo" aria-selected="true">通道尺寸匹配</button><button id="tab-phase" role="tab" aria-controls="phase" aria-selected="false">油水组成</button><button id="tab-compare" role="tab" aria-controls="compare" aria-selected="false">初始滴径对照</button></div>
+<section id="geo" role="tabpanel" aria-labelledby="tab-geo"><div class="sectionhead"><div><h2>三个芯片的宽度与深度</h2><p class="sub">输入拟加工或实测尺寸。默认值采用实验记录。注射与分选均按重注入直通道的局部截面估算，芯片交汇处的宽度随位置变化。</p></div></div>
+<div class="geogrid" id="geogrid"></div><p id="fitNote" class="callout"></p><h3 style="margin-top:15px">不同初始滴径的通道内长度</h3><div class="scroll" id="lengthTable"></div></section>
+<section id="phase" role="tabpanel" aria-labelledby="tab-phase" hidden><div class="sectionhead"><h2>注射芯片各位置的油水组成</h2></div><div id="phaseDetails"></div></section>
+<section id="compare" role="tabpanel" aria-labelledby="tab-compare" hidden><div class="sectionhead"><h2>39–42 µm 液滴并列计算</h2></div><p class="sub">各行代表独立运行，采用相同流速、直径保留率和堆积假设。当前输入的其他滴径也会列入。</p><div class="scroll" id="compareDetails"></div></section>
+</article>
+<article class="assay" id="loading"><h2>细胞装载与 λ 设计</h2><p class="sub">按完整 1 µL 镜检体积的细胞总数估算菌浓。若只观察部分视野，须先换算为对应的完整体积。以下输入均可修改。</p><div class="inputs"><label class="field" for="micCount">1 µL 镜检计数<div class="entry"><input id="micCount" type="number" aria-label="1 µL 镜检计数" min="0" max="1000000000.0" step="1" value="179" required><span>个</span></div></label><label class="field" for="micFactor">镜检前样本稀释倍数<div class="entry"><input id="micFactor" type="number" aria-label="镜检前样本稀释倍数" min="1" max="1000000000.0" step="any" value="100" required><span>倍</span></div></label><label class="field" for="loadMode">用于预测的 λ<select id="loadMode"><option value="count">由镜检与双入口计算</option><option value="trial">手动试算目标 λ</option></select></label><label class="field" for="trialLambda">试算目标 λ<div class="entry"><input id="trialLambda" type="number" aria-label="试算目标 λ" min="0" max="100000.0" step="any" value="0.3" required><span>细胞/滴</span></div></label></div><label class="field" for="events">装载与 FADS 共用的分析液滴总数 N<div class="entry"><input id="events" type="number" aria-label="装载与 FADS 共用的分析液滴总数 N" min="1" max="10000000000.0" step="1" value="10000" required><span>滴</span></div></label><div id="densityOut" class="live" aria-live="polite"></div><div id="occOut" class="live" aria-live="polite"></div><h3>按可接受的多细胞比例反推装载量</h3><div class="inputs"><label class="field" for="multiCap">非空滴中多细胞滴上限<div class="entry"><input id="multiCap" type="number" aria-label="非空滴中多细胞滴上限" min="0" max="99.9999" step="any" value="10" required><span>%</span></div></label></div><div id="planOut" class="live" aria-live="polite"></div><button type="button" id="useLimit" class="example">用此 λ 试算</button><button type="button" id="loadDemo" class="example">查看 λ = 0.3，10,000 滴</button><details><summary>不同菌浓对应的包裹概率</summary><div class="scroll" id="densityTable"></div></details><p class="formulas">C样本（个/µL）= 镜检数 × 镜检稀释倍数 / 1 µL。C混合 = C样本 × Q样本/(Q样本 + Q试剂)。λ细胞 = C混合 × V生成(pL)/10⁶。空滴 P₀ = e<sup>−λ</sup>，单细胞 P₁ = λe<sup>−λ</sup>，多细胞 P₂₊ = 1 − P₀ − P₁。非空滴中多细胞比例 = P₂₊/(1 − P₀)。</p><p class="minihelp">假设细胞独立随机装载、液滴等体积、试剂无细胞。热裂解或加液改变体积，初始分配到每滴的细胞数仍按生成时计算。<a target="_blank" rel="noopener" href="https://doi.org/10.1038/nprot.2013.046">Mazutis 等，Nature Protocols</a></p></article><article class="assay" id="fads"><h2>FADS 阳性率与稀有目标假阳性</h2><p class="sub">以进入检测门的全部液滴为分母。输入真实阳性滴比例，也可从目标细胞丰度和当前 λ 推算含目标的液滴比例。</p><div class="inputs"><label class="field" for="prevMode">阳性率来源<select id="prevMode"><option value="drop">设定真实阳性滴率</option><option value="cell">由目标细胞比例推算</option></select></label><label class="field" for="dropPrev">真实阳性滴率<div class="entry"><input id="dropPrev" type="number" aria-label="真实阳性滴率" min="0" max="100" step="any" value="0.1" required><span>%</span></div></label><label class="field" for="cellPrev">细胞中目标比例<div class="entry"><input id="cellPrev" type="number" aria-label="细胞中目标比例" min="0" max="100" step="any" value="0.1" required><span>%</span></div></label></div><div class="inputs" style="margin-top:10px"><label class="field" for="qualityMode">分类性能设定<select id="qualityMode"><option value="same">灵敏度与特异度相同</option><option value="split">分别设定两项性能</option></select></label><label class="field" for="quality">对称筛选准确率<div class="entry"><input id="quality" type="number" aria-label="对称筛选准确率" min="0" max="100" step="any" value="99" required><span>%</span></div></label><label class="field" for="sens">灵敏度 Se<div class="entry"><input id="sens" type="number" aria-label="灵敏度 Se" min="0" max="100" step="any" value="90" required><span>%</span></div></label><label class="field" for="spec">特异度 Sp<div class="entry"><input id="spec" type="number" aria-label="特异度 Sp" min="0" max="100" step="any" value="99" required><span>%</span></div></label></div><button type="button" id="rareDemo" class="example">载入稀有目标示例</button><div id="fadsOut" class="live" aria-live="polite"></div><p class="formulas">细胞丰度模式下，真实阳性滴率 p = 1 − e<sup>−λf</sup>（f 为目标细胞比例，至少含一个目标即为真阳性滴）。收集率 = p·Se + (1−p)·(1−Sp)。阳性预测值 PPV = TP/(TP+FP)，收集物中假阳性比例 FDR = FP/(TP+FP)。</p><p class="minihelp">用同一个数值设置 Se 和 Sp 是默认假设。若有阳性、阴性对照，请分别填写两项实测性能。含目标的多细胞滴也可能携带非目标细胞。</p></article><article class="assay" id="recovery"><h2>从过滴频率估算单细胞回收通量</h2><p class="sub">估算可判读并回收的单细胞滴总数。此处将所有单细胞滴纳入候选，独立于上方按目标荧光门收集的事件数。</p><div class="inputs"><label class="field" for="screenHz">分选入口实测或假设频率<div class="entry"><input id="screenHz" type="number" aria-label="分选入口实测或假设频率" min="0" max="100000000.0" step="any" value="1000" required><span>滴/s</span></div></label><label class="field" for="readFraction">单细胞滴可判读比例<div class="entry"><input id="readFraction" type="number" aria-label="单细胞滴可判读比例" min="0" max="100" step="any" value="80" required><span>%</span></div></label><label class="field" for="recoverFraction">可判读滴的回收率<div class="entry"><input id="recoverFraction" type="number" aria-label="可判读滴的回收率" min="0" max="100" step="any" value="50" required><span>%</span></div></label></div><div id="recoveryOut" class="live" aria-live="polite"></div></article><article class="assay" id="dpcr"><h2>数字 PCR · 阳性率换算拷贝数</h2><p class="sub">选择按阳性分区数或按阳性百分比输入。使用读数合格的有效分区数，以及分配靶分子时的有效单分区体积。</p><div class="inputs"><label class="field" for="dpMode">输入方式<select id="dpMode"><option value="counts">阳性分区数 / 总分区数</option><option value="percent">直接输入阳性率</option></select></label><label class="field" for="dpN">有效分区数 N<div class="entry"><input id="dpN" type="number" aria-label="有效分区数 N" min="1" max="10000000000.0" step="1" value="20000" required><span>个</span></div></label><label class="field" for="dpK">阳性分区数 k<div class="entry"><input id="dpK" type="number" aria-label="阳性分区数 k" min="0" max="10000000000.0" step="1" value="2000" required><span>个</span></div></label><label class="field" for="dpPct">阳性分区比例<div class="entry"><input id="dpPct" type="number" aria-label="阳性分区比例" min="0" max="100" step="any" value="10" required><span>%</span></div></label><label class="field" for="dpVol">有效单分区体积<div class="entry"><input id="dpVol" type="number" aria-label="有效单分区体积" min="1e-06" max="1000000.0" step="any" value="1" required><span>nL</span></div></label><label class="field" for="dpFactor">从原样本到反应液的总稀释倍数<div class="entry"><input id="dpFactor" type="number" aria-label="从原样本到反应液的总稀释倍数" min="1" max="1000000000.0" step="any" value="1" required><span>倍</span></div></label></div><div id="dpOut" class="live" aria-live="polite"></div><p class="formulas">p = k/N，λ拷贝 = −ln(1−p)。有效分区内的总拷贝数 = Nλ拷贝。反应液浓度（copies/µL）= 1000λ拷贝/V分区(nL)。原样本浓度 = 反应液浓度 × 总稀释倍数。</p><p class="minihelp">总拷贝数仅覆盖纳入分析的分区。泊松校正计入阳性分区中的多拷贝，假定靶分子独立分配且分区体积一致。<a href="https://doi.org/10.1093/clinchem/hvaa125" target="_blank" rel="noopener">dMIQE 2020</a></p></article><article><div class="sectionhead"><h2>芯片局部结构</h2><small>按实验 CAD 重绘 · 俯视示意，非等比例</small></div><div class="chips"><figure><svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="50.0625mm" viewBox="0 0 320 180" role="img" aria-labelledby="fig-gen"><title id="fig-gen">液滴生成</title><rect width="320" height="180" fill="#f8faf7"/><path d="M0 73L80 89H105V69L96 29V0H119V29L111 69V89H143L150 82H320V103H150L143 98H111V117L119 157V180H96V157L105 117V98H80L0 113Z" fill="#f0e9d8" stroke="none" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 73L80 89H105V69L96 29V0 M119 0V29L111 69V89H143L150 82H320 M320 103H150L143 98H111V117L119 157V180 M96 180V157L105 117V98H80L0 113" fill="none" stroke="#345356" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 83Q46 85 82 90H104Q119 90 126 93Q120 97 104 96H82Q46 101 0 104Z" fill="#97cdbb" stroke="none" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="158" cy="93" rx="9" ry="7" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><ellipse cx="193" cy="93" rx="9" ry="7" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><ellipse cx="232" cy="93" rx="9" ry="7" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><text x="8" y="65" fill="#223e40" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11">水相 →</text><text x="128" y="26" fill="#223e40" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11">油相 ↓</text><text x="128" y="162" fill="#223e40" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11">油相 ↑</text></svg><figcaption><b>液滴生成</b><small>上下两路油相聚焦水相。样本与试剂在成滴前汇合，局部图仅显示汇合后的水相入口。原图标注“35×20”；生成条件以实测通道 35 × 35 µm 为准。</small></figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="50.0625mm" viewBox="0 0 320 180" role="img" aria-labelledby="fig-pic"><title id="fig-pic">液滴皮升注射</title><rect width="320" height="180" fill="#f8faf7"/><path d="M0 53H320V94H147V111L161 128V180H124V128L139 111V94Q127 94 127 80H0Z" fill="#f0e9d8" stroke="none" stroke-width="1.2" stroke-linejoin="round"/><path d="M124 180V128L139 111V94Q144 91 147 94V111L161 128V180Z" fill="#d9cbea" stroke="none" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 53H320 M0 80H127Q127 94 139 94V111L124 128V180 M320 94H147V111L161 128V180" fill="none" stroke="#345356" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="48" cy="66" rx="14" ry="10" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><ellipse cx="89" cy="66" rx="14" ry="10" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><ellipse cx="218" cy="74" rx="23" ry="13" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><text x="8" y="40" fill="#223e40" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11">重注入液滴 →</text><text x="168" y="144" fill="#223e40" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11">注射试剂 ↑</text></svg><figcaption><b>液滴皮升注射</b><small>侧孔连接下方试剂通道。35 × 35 µm 为注射口上游重注入段的截面。</small></figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="50.0625mm" viewBox="0 0 320 180" role="img" aria-labelledby="fig-sort"><title id="fig-sort">液滴分选</title><rect width="320" height="180" fill="#f8faf7"/><path d="M0 67 L183 67 194 59 H320 V111 H185 L174 103 H0Z" fill="#f0e9d8" stroke="none" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 67H183L194 59H320 M0 103H174L185 111H320" fill="none" stroke="#345356" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 81H124L128 85L124 89H0 M320 81H194L190 85L194 89H320" fill="#f8faf7" stroke="#345356" stroke-width="1.2" stroke-linejoin="round"/><path d="M147 180V120a12 12 0 0 1 24 0l2 60" fill="#d9cbea" stroke="#345356" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="52" cy="74" rx="8" ry="5" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><ellipse cx="99" cy="74" rx="8" ry="5" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><ellipse cx="232" cy="70" rx="8" ry="5" fill="#97cdbb" stroke="#3c7c70" stroke-width="1.2"/><text x="8" y="52" fill="#223e40" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11">液滴流向 →</text><text x="175" y="146" fill="#223e40" font-family="Arial, Microsoft YaHei, sans-serif" font-size="11">电极</text></svg><figcaption><b>液滴分选</b><small>上下通道在尖端之间连通，下方为电极。50 × 40 µm 为上游重注入段的截面。</small></figcaption></figure></div></article><details><summary>计算公式、适用条件与文献</summary>
+<p><b>生成通量。</b>理想收集时，每小时滴内水相产量为水相流量，乳液产量为水、油流量之和。每小时滴数 N = Q水 × 10⁶ / V生成，生成频率为 N/3600。采用所选单分散等效球径；若有粒径分布，应用各滴体积的算术均值。累计时间只影响生成阶段的累计产量。</p><p><b>球形体积与热收缩。</b>直径 D 以 µm 计，V = πD³/6000，单位 pL。若直径保留率为 r，热处理后体积为 V × r³。关闭裂解时 r = 1。输入直径应为自由球径或体积等效球径。</p>
+<p><b>密堆积与逐滴注射。</b>φ = π/(3√2)。紧密堆积乳液中的水相流量 Q水 = φQ乳液，滴间油为 (1 − φ)Q乳液。在注射芯片入口保持相同乳液体积流量并重新密堆积的前提下，缩滴会提高过滴频率。若热处理后保留了额外的连续油相，应先重新浓缩乳液，或根据实测过滴频率另算单滴注入量。</p>
+<p class="formula">f (Hz) = Q水 × 10⁶ / (3600 V入)；ΔV = V入 × Q试剂 / Q水；V出 = V入 + ΔV。</p>
+<p><b>试剂稀释。</b>稀释倍数 = V出/ΔV，终浓度占原液的比例 = ΔV/V出，假设原液滴不含目标试剂。固定流速和堆积分数时，缩滴改变单滴注入量，稀释倍数保持相同。间隔油仅改变乳液整体的油水比。</p>
+<p><b>通道几何。</b>若液滴自由球径不超过通道深度 H，其自由俯视直径为 D。若 D &gt; H，取半厚 t = H/2，采用上下平坦、边缘半圆的轴对称近似。中央平面半径 a 满足 V<sub>µm³</sub> = π(2ta² + πt²a + 4t³/3)，俯视外径 B = 2(a+t)。此处忽略油膜与流动变形。W &lt; B 时，液滴受侧壁约束，轴对称模型只能给出自由铺展所需宽度。</p>
+<p class="modeltext"><b>矩形直通道内的轴向长度。</b>令 q = min(W,H)，s = max(W,H)，t = q/2。当 D ≤ q，L = D。若仅受较短边约束，将上式 H 取 q，且 B ≤ s 时 L = B。若 B &gt; s，用达到两边约束的圆边扁滴作为两端，中央沿流向延长。令 a₀ = (s−q)/2，V₀ = π(qa₀² + πt²a₀ + 4t³/3)，中央截面积 A = q(s−q) + πt²，长度 L = s + (1000V出入 − V₀)/A。这里 V出入 指相应入口液滴的体积（pL），其余长度单位均为 µm。对于方形通道，此近似对应圆柱与两端半球，忽略对截面四角的占据。不同约束状态之间体积和长度连续。</p>
+<p><b>模型用途。</b>这是用于比较不同滴径的等体积几何估算。实际角隅占液、油膜厚度和流速可能改变轴向长度；可用标尺校准后的高速图像测量直通道中的滴长。长液滴端帽与角隅校正的研究见 <a href="https://doi.org/10.1039/C4RA15163A" target="_blank" rel="noopener">Musterd 等，RSC Advances (2015)</a>。</p>
+<ul><li>Xu 等，<i>Nucleic Acids Research</i> (2020)，图 1B–D 和方法第 2–3 页。30 µm 菌落滴与 45 µm 试剂滴一对一融合，对应约 61.9 pL、49.1 µm；分选芯片 SU-8 3025，2000 rpm。该文采用液滴融合加入试剂。<a href="https://doi.org/10.1093/nar/gkaa131" target="_blank" rel="noopener">论文</a></li>
+<li>Kayaku SU-8 3000 数据表，第 2 页图 1。SU-8 3025 在 2000 rpm 时膜厚约 35 µm（厂家曲线估读）。<a href="https://kayakuam.com/wp-content/uploads/2020/07/KAM-SU-8-3000-Datasheet-7.10-final.pdf" target="_blank" rel="noopener">厂家曲线</a></li>
+<li>Abate 等，<i>Physical Review E</i> (2009)，流道入口几何与成滴行为。<a href="https://doi.org/10.1103/PhysRevE.80.026310" target="_blank" rel="noopener">论文</a></li></ul></details>
+</div></main>
+</template>
 <script>
+'use strict';
+function mount_en(){
 'use strict';
 const $=id=>document.getElementById(id);
 const phi=Math.PI/(3*Math.sqrt(2));
@@ -254,5 +306,262 @@ for(const b of document.querySelectorAll('[data-size]'))b.onclick=()=>{$('d').va
 function activate(btn){for(const b of document.querySelectorAll('[role=tab]')){const on=b===btn;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on}}
 for(const b of document.querySelectorAll('[role=tab]')){b.onclick=()=>activate(b);b.onkeydown=e=>{const all=[...document.querySelectorAll('[role=tab]')];const ix=all.indexOf(b);const i={ArrowRight:(ix+1)%3,ArrowLeft:(ix+2)%3,Home:0,End:2}[e.key];if(i!==undefined){e.preventDefault();activate(all[i]);all[i].focus()}}}
 $('reset').onclick=()=>{for(const el of document.querySelectorAll('input[type=number]'))el.value=el.defaultValue;$('heat').checked=false;for(const el of document.querySelectorAll('select'))el.selectedIndex=0;activate($('tab-geo'));render()};
-document.addEventListener('input',render);activate($('tab-geo'));render();
-</script></body></html>
+activate($('tab-geo'));return {render, activate};
+}
+function mount_zh(){
+'use strict';
+const $=id=>document.getElementById(id);
+const phi=Math.PI/(3*Math.sqrt(2));
+const fmt=(x,n=1)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false});
+const volume=d=>Math.PI*d**3/6000;
+const diameter=v=>Math.cbrt(v*6000/Math.PI);
+const geometry=[['gen','液滴生成','通道宽','通道深',35,35],['pic','皮升注射','重注入宽','通道深',35,35],['sort','液滴分选','重注入宽','通道深',50,40]];
+for(const [key,name,wl,hl,w,h] of geometry){
+ const fields=[[key+'W',wl,w],[key+'H',hl,h]].map(([id,label,val])=>`<label class="field">${label}<div class="entry"><input type="number" id="${id}" min="0.1" max="5000" step="any" required value="${val}" aria-label="${name}${label}"><span>µm</span></div></label>`).join('');
+ $('geogrid').insertAdjacentHTML('beforeend',`<div class="geo"><h3>${name}</h3><div class="pair">${fields}</div><div class="geotxt" id="${key}Text"></div></div>`);
+}
+function footprint(d,h){
+ if(d<=h)return d;
+ const t=h/2, b=Math.PI*t*t, c=(d**3-h**3)/6;
+ const a=2*c/(b+Math.sqrt(b*b+8*t*c));
+ return 2*(a+t);
+}
+// Smooth, volume-conserving approximation across spherical, flattened and plug regimes.
+function axial(d,w,h){
+ const q=Math.min(w,h), s=Math.max(w,h);
+ if(d<=q)return {length:d,shape:'球形'};
+ const planar=footprint(d,q);
+ if(planar<=s)return {length:planar,shape:'单向压扁'};
+ const t=q/2, a=(s-q)/2;
+ const threshold=Math.PI*(q*a*a+Math.PI*t*t*a+4*t**3/3);
+ const area=q*(s-q)+Math.PI*t*t;
+ return {length:s+(volume(d)*1000-threshold)/area,shape:'双向受限'};
+}
+function generation(d,aq,oil,time){
+ const hourly=aq*1e6/volume(d);
+ return {hourly,hz:hourly/3600,drops:hourly*time,aqueous:aq*time,emulsion:(aq+oil)*time};
+}
+function oneDrop(d,r,water,reagent){
+ const before=d*r,vin=volume(before),added=vin*reagent/water,vout=vin+added;
+ return {before,vin,added,vout,after:diameter(vout),hz:water*1e6/(3600*vin)};
+}
+function table(headers,rows){
+ return '<table><thead><tr>'+headers.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+}
+function cells(row,cls=''){return '<tr class="'+cls+'">'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>'}
+function flowGraphic(i,rad,heat,constrained){
+ const x=70,y=36,ink=i===2?'#78549e':'#147970',fill=i===2?'#e6daef':'#c7e5db';
+ const path='<path d="M0 36h140" stroke="#d8e5e0" stroke-dasharray="3 4"/>';
+ let extra='',rx=rad,ry=rad;
+ if(i===1 && heat)extra='<path d="M109 43q-5-5 0-10t0-10m8 19q-5-5 0-10t0-10" stroke="#b27836" fill="none" stroke-width="2"/>';
+ if(i===2)extra='<path d="M109 7L89 24" stroke="#78549e" stroke-width="3"/><path d="M87 29q-6-1-3-6l4-4 2 6q1 3-3 4" fill="#78549e"/>';
+ if(i===3){ry=constrained?rad*.7:rad;rx=constrained?rad*1.1:rad;extra='<path d="M13 9h114M13 63h114" stroke="#98b2ac" stroke-width="2"/>'}
+ return `<svg aria-hidden="true" viewBox="0 0 140 72">${path}<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="1.8"/>${extra}</svg>`;
+}
+const assayIds=new Set(['micCount','micFactor','trialLambda','multiCap','events','dropPrev','cellPrev','quality','sens','spec','screenHz','readFraction','recoverFraction','dpN','dpK','dpPct','dpVol','dpFactor']);
+const readNum=id=>$(id).valueAsNumber;
+const validNums=(...ids)=>ids.every(id=>$(id).validity.valid && Number.isFinite(readNum(id)));
+const statNum=(x,places=2)=>x==null?'—':x!==0 && Math.abs(x)<10**(-places)/2?x.toExponential(2):x.toLocaleString('en-US',{maximumFractionDigits:places});
+const percent=x=>x==null?'—':statNum(100*x,2)+'%';
+const stat=(title,value,style='')=>'<div class="readout '+style+'"><span>'+title+'</span><b>'+value+'</b></div>';
+const cards=items=>'<div class="readouts">'+items.join('')+'</div>';
+const bad=msg=>'<p class="badinput" role="status">'+msg+'</p>';
+function occupancy(lambda){
+ const empty=Math.exp(-lambda),nonempty=-Math.expm1(-lambda),one=lambda*empty;
+ const multi=lambda<1e-4?lambda*lambda*(0.5-lambda/3+lambda*lambda/8):Math.max(0,nonempty-one);
+ return {empty,one,multi,nonempty,conditional:nonempty?multi/nonempty:null};
+}
+function lambdaLimit(fraction){
+ if(fraction===0)return 0;
+ let lo=0,hi=1;
+ while(occupancy(hi).conditional<fraction)hi*=2;
+ for(let i=0;i<72;i++){const mid=(lo+hi)/2;if(occupancy(mid).conditional>fraction)hi=mid;else lo=mid}
+ return (lo+hi)/2;
+}
+function setEnabled(id,on){$(id).disabled=!on}
+function sampleInputs(){
+ const ok=validNums('sampleFlow','reagentFlow','d'),total=readNum('sampleFlow')+readNum('reagentFlow');
+ if(!ok||total<=0)return null;
+ const share=readNum('sampleFlow')/total,v=volume(readNum('d'));
+ return {share,v,lambdaPerCell:share*v/1e6};
+}
+function loadModel(){
+ const manual=$('loadMode').value==='trial';
+ setEnabled('trialLambda',manual);
+ const geom=sampleInputs();
+ const measured=validNums('micCount','micFactor')?readNum('micCount')*readNum('micFactor'):null;
+ const pred=geom&&measured!==null?measured*geom.lambdaPerCell:null;
+ const lambda=manual?(validNums('trialLambda')?readNum('trialLambda'):null):pred;
+ const targetDensity=(l)=>!geom||!geom.lambdaPerCell?null:l/geom.lambdaPerCell;
+ if(geom&&measured!==null){
+  $('densityOut').innerHTML=cards([stat('样本入口 · 个/mL',statNum(measured*1000,0)),stat('样本占总水相',percent(geom.share)),stat('混合后 · 个/mL',statNum(measured*geom.share*1000,0)),stat('镜检推算 λ · 细胞/滴',statNum(pred,5),'emphasis')]);
+ }else $('densityOut').innerHTML=bad('请核对镜检计数、稀释倍数、生成滴径和两路水相流量。');
+ if(lambda===null)$('occOut').innerHTML=bad('请输入有效的装载参数或试算 λ。');
+ else{
+  const o=occupancy(lambda),N=validNums('events')?readNum('events'):null;
+  const groups=[['空滴',o.empty,'#acc5c2'],['单细胞滴',o.one,'#007e72'],['多细胞滴（≥2）',o.multi,'#bc782d']];
+  const bars='<div class="distbar" aria-hidden="true">'+groups.map(([,p,c])=>'<span style="width:'+p*100+'%;background:'+c+'"></span>').join('')+'</div>';
+  $('occOut').innerHTML='<h3>λ = '+statNum(lambda,5)+' 时的液滴分布</h3>'+bars+cards(groups.map(([label,p])=>stat(label+' / 全部液滴',percent(p))).concat(stat('多细胞滴 / 非空滴',percent(o.conditional),'emphasis')))+
+   (N===null?'<p class="minihelp">填写有效的分析滴数即可显示预计数量。</p>':'<p class="minihelp">按 '+statNum(N,0)+' 滴，预计'+groups.map(([l,p])=>l+' '+statNum(Math.round(N*p),0)+' 滴').join('，')+'。各项独立四舍五入。</p>')+
+   (manual?'<p class="callout">'+(targetDensity(lambda)===null?'样本入口须有正流量，才能反推所需菌浓。':'此 λ 所需入口悬液浓度为 '+statNum(targetDensity(lambda)*1000,0)+' 个/mL。')+'</p>':'');
+ }
+ const capOK=validNums('multiCap'),limit=capOK?lambdaLimit(readNum('multiCap')/100):null;
+ $('useLimit').disabled=!capOK;
+ $('planOut').innerHTML=capOK?'<p class="callout">'+(limit===0?'上限为 0 时，无正的 λ 能使多细胞比例严格为零。':'在设定上限内，最大 λ 约为 <b>'+statNum(limit,5)+'</b>。'+(targetDensity(limit)!==null?' 对应入口菌浓上限约 <b>'+statNum(targetDensity(limit)*1000,0)+' 个/mL</b>。':' 当前缺少有效样本流量，无法换算入口菌浓。'))+'</p>':bad('多细胞比例上限须为 0 至 99.9999%。');
+ if(geom){
+  const values=measured>0?[0.25,0.5,1,2,4].map(k=>k*measured):[100,1000,10000,100000];
+  $('densityTable').innerHTML=table(['入口悬液 个/mL','混合后 个/mL','λ','空滴','单细胞滴','多细胞滴','多细胞 / 非空'],values.map(c=>{
+   const l=c*geom.lambdaPerCell,o=occupancy(l);return cells([statNum(c*1000,0),statNum(c*geom.share*1000,0),statNum(l,4),percent(o.empty),percent(o.one),percent(o.multi),percent(o.conditional)],c===measured?'current':'');
+  }));
+ }else $('densityTable').textContent='填写有效生成条件后显示。';
+ return lambda;
+}
+function renderFads(lambda){
+ const fromCells=$('prevMode').value==='cell',split=$('qualityMode').value==='split';
+ setEnabled('cellPrev',fromCells);setEnabled('dropPrev',!fromCells);setEnabled('quality',!split);setEnabled('sens',split);setEnabled('spec',split);
+ if(!validNums('events',fromCells?'cellPrev':'dropPrev',...(split?['sens','spec']:['quality']))||(fromCells&&lambda===null)){
+  $('fadsOut').innerHTML=bad('请核对分析滴数、阳性比例和分类性能。细胞丰度模式还需要有效的 λ。');return;
+ }
+ const N=readNum('events'),p=fromCells?-Math.expm1(-lambda*readNum('cellPrev')/100):readNum('dropPrev')/100;
+ const se=readNum(split?'sens':'quality')/100,sp=readNum(split?'spec':'quality')/100;
+ const tp=N*p*se,fn=N*p*(1-se),fp=N*(1-p)*(1-sp),tn=N*(1-p)*sp,k=tp+fp;
+ $('fadsOut').innerHTML=cards([stat('真实阳性滴率 p',percent(p)),stat('预测收集率',percent(k/N)),stat('收集物中真阳性 PPV',percent(k?tp/k:null),'emphasis'),stat('收集物中假阳性 FDR',percent(k?fp/k:null),'warn')])+
+ '<div class="scroll">'+table(['真实类别','预计滴数','被收集','未收集'],[cells(['真阳性滴',statNum(N*p),'TP　'+statNum(tp),'FN　'+statNum(fn)]),cells(['真阴性滴',statNum(N*(1-p)),'FP　'+statNum(fp),'TN　'+statNum(tn)])])+'</div>'+
+ '<p class="callout">预计收集 '+statNum(k)+' 滴，其中假阳性 '+statNum(fp)+' 滴。阴性滴误收率 FPR 为 '+percent(1-sp)+'，总体准确率为 '+percent((tp+tn)/N)+'。'+(k===0?'收集数为零，PPV 和 FDR 无定义。':'')+'</p>';
+}
+function renderRecovery(lambda){
+ if(lambda===null||!validNums('screenHz','readFraction','recoverFraction')){
+  $('recoveryOut').innerHTML=bad('请输入有效 λ、过滴频率及可判读和回收比例。');return;
+ }
+ const hz=readNum('screenHz'),single=hz*occupancy(lambda).one,read=single*readNum('readFraction')/100,kept=read*readNum('recoverFraction')/100;
+ $('recoveryOut').innerHTML=cards([stat('输入 · 滴/s',statNum(hz)),stat('单细胞 · 滴/s',statNum(single)),stat('可判读单细胞 · 滴/s',statNum(read)),stat('有效回收 · 滴/s',statNum(kept),'emphasis')]);
+}
+function renderDP(){
+ const counts=$('dpMode').value!=='percent';setEnabled('dpK',counts);setEnabled('dpPct',!counts);
+ const N=readNum('dpN'),K=readNum('dpK');
+ if(!validNums('dpN','dpVol','dpFactor',counts?'dpK':'dpPct')||(counts&&K>N)){
+  $('dpOut').innerHTML=bad('请核对有效分区数、单分区体积及稀释倍数。阳性分区数须为 0 至 N 的整数，阳性率须在 0–100% 之间。');return;
+ }
+ const p=counts?K/N:readNum('dpPct')/100;
+ if(p===1){$('dpOut').innerHTML='<p class="callout"><b>阳性率 100% · 分区饱和</b>。没有阴性分区，无法给出有限的拷贝数点估计。可用稀释后含阴性分区的数据计算。</p>';return}
+ const lambda=-Math.log1p(-p),vol=readNum('dpVol'),c=1000*lambda/vol;
+ $('dpOut').innerHTML=cards([stat('阳性分区比例',percent(p)),stat('λ · 拷贝/分区',statNum(lambda,5)),stat('有效分区总拷贝',statNum(N*lambda,1),'emphasis')])+cards([stat('已分析反应液 · µL',statNum(N*vol/1000,4)),stat('反应液 · copies/µL',statNum(c,3)),stat('原样本 · copies/µL',statNum(c*readNum('dpFactor'),3),'emphasis')])+
+ (p===0?'<p class="minihelp">零阳性时点估计为 0，有限采样仍可能漏过低浓度靶标。</p>':'');
+}
+function renderAssays(){const lambda=loadModel();renderFads(lambda);renderRecovery(lambda);renderDP()}
+$('useLimit').onclick=()=>{if(!validNums('multiCap'))return;$('loadMode').value='trial';$('trialLambda').value=Number(lambdaLimit(readNum('multiCap')/100).toPrecision(12));render()};
+$('loadDemo').onclick=()=>{$('loadMode').value='trial';$('trialLambda').value=0.3;$('events').value=10000;render()};
+$('rareDemo').onclick=()=>{$('events').value=10000;$('prevMode').value='drop';$('dropPrev').value=0.1;$('qualityMode').value='split';$('sens').value=90;$('spec').value=99;render()};
+
+function render(){
+ const heat=$('heat').checked;$('retain').disabled=!heat;
+ const flowSum=$('sampleFlow').valueAsNumber+$('reagentFlow').valueAsNumber;
+ $('totalFlowNote').textContent=Number.isFinite(flowSum)?'水相合计 '+flowSum+' µL/h。默认细胞悬液与缓冲液各 400 µL/h，油相随总水相按 2 倍联动，可切换为手动。':'';
+ const linkedOil=$('genOilMode').value!=='manual';
+ $('genOil').disabled=linkedOil;
+ if(linkedOil)$('genOil').value=Number.isFinite(flowSum)?Number((2*flowSum).toPrecision(14)):'';
+ renderAssays();
+ const invalid=[...document.querySelectorAll('input[type=number]')].find(el=>!assayIds.has(el.id)&&!el.disabled&&(!el.validity.valid||!Number.isFinite(el.valueAsNumber))) || (flowSum===0?$('sampleFlow'):null);
+ $('err').hidden=!invalid;$('results').hidden=!!invalid;
+ if(invalid){
+  $('err').textContent='请检查「'+(invalid.getAttribute('aria-label')||invalid.closest('label').childNodes[0].textContent)+'」，允许范围为 '+invalid.min+'–'+invalid.max+'。';
+  if(flowSum===0)$('err').textContent='样本和试剂的合计流量须大于零。';
+  for(const id of ['genText','picText','sortText','fitNote','phaseDetails','compareDetails','heatNote','lengthTable'])$(id).textContent='';
+  return;
+ }
+ const n=id=>$(id).valueAsNumber;
+ const d=n('d'),r=heat?n('retain')/100:1,feed=n('feed'),oil=n('oil'),inj=n('inj');
+ const water=feed*phi,carrier=feed-water,totalOil=carrier+oil;
+ const v=oneDrop(d,r,water,inj),fold=inj>0?(water+inj)/inj:null;
+ const h=n('sortH'),w=n('sortW'),spread=footprint(v.after,h);
+ const sw=w+1e-9>=spread;
+ const picW=n('picW'),picH=n('picH');
+ const entry=axial(v.before,picW,picH), afterEntry=axial(v.after,picW,picH), sorted=axial(v.after,w,h);
+ const aq=n('sampleFlow')+n('reagentFlow'), go=n('genOil'), hours=n('duration'), g=generation(d,aq,go,hours);
+ const count=x=>Math.round(x).toLocaleString('en-US');
+ $('yieldAq').textContent=fmt(aq,aq%1?2:0);$('yieldEm').textContent=fmt(aq+go,(aq+go)%1?2:0);
+ $('yieldCount').textContent=fmt(g.hourly/1e4,2);
+ $('yieldSummary').textContent=`按 ${fmt(d)} µm 等效球径，生成频率约 ${count(g.hz)} 滴/s。运行 ${hours} h 共生成约 ${count(g.drops)} 滴，滴内水相 ${fmt(g.aqueous,1)} µL，含油乳液 ${fmt(g.emulsion,1)} µL。油水流量改变时，滴径请按实测值更新。`;
+ $('picLength').textContent=fmt(entry.length);$('sortLength').textContent=fmt(sorted.length);
+ $('heatNote').textContent=heat?`当前 ${fmt(d)} → ${fmt(v.before)} µm；体积保留 ${fmt(100*r**3)}%，减少 ${fmt(100*(1-r**3))}%。`:'已跳过裂解。开启时默认模拟 40 µm 缩至 34 µm。';
+ $('outV').textContent=fmt(v.vout);$('outD').textContent=fmt(v.after);$('dose').textContent='每滴加入 '+fmt(v.added)+' pL';
+ $('dil').textContent=fold===null?'—':fmt(fold,2);$('conc').textContent=fold===null?'未加入试剂，终浓度为 0':'终浓度为原液的 '+fmt(100/fold)+'%';
+ for(const b of document.querySelectorAll('[data-size]'))b.classList.toggle('on',+b.dataset.size===d);
+ const stage=[['生成',d,fmt(volume(d))+' pL','生成球径 '+fmt(d)+' µm'],[heat?'加热后':'跳过裂解',v.before,fmt(v.vin)+' pL','注射前球径 '+fmt(v.before)+' µm'],['注射后',v.after,fmt(v.vout)+' pL','新增试剂 '+fmt(v.added)+' pL'],['分选重注入',v.after,fmt(sorted.length)+' µm',sorted.shape+' · 沿流向长度']];
+ $('flow').innerHTML=stage.map(([title,size,main,caption],i)=>`<div class="stage"><h3>${title}</h3>${flowGraphic(i,Math.min(26,Math.max(4,21*size/Math.max(d,v.after))),heat,!sw)}<b>${main}</b><p>${caption}</p></div>`).join('');
+ $('genText').innerHTML=`生成体积 <strong>${fmt(volume(d))} pL</strong><small>当前滴径/通道宽 ${fmt(d/n('genW'),2)}，滴径/通道深 ${fmt(d/n('genH'),2)}。实测参照为 800/1600 µL/h（水/油），滴径 39–41 µm。</small>`;
+ $('picText').innerHTML=`重注入段 <strong>${fmt(entry.length)} µm</strong><small>进入注射口前，等效球径 ${fmt(v.before)} µm，${entry.shape}。若加液后仍经过相同截面，估算长度 ${fmt(afterEntry.length)} µm。</small>`;
+ $('sortText').innerHTML=`重注入段 <strong>${fmt(sorted.length)} µm</strong><small>注射后球径 ${fmt(v.after)} µm，${sorted.shape}。仅考虑当前深度时，自由铺展宽约 ${fmt(spread)} µm。</small>`;
+ $('fitNote').textContent=`长度取液滴沿流向的前端至后端。注射入口按${heat?'裂解后':'生成后'}的液滴计算；分选入口按加液后的液滴计算。尺寸取整前完成全部运算；油膜、润湿与流动变形会影响实测长度。`;
+ const phaseRows=[['重注入乳液',water,carrier],['加入间隔油后',water,totalOil],['试剂注射后',water+inj,totalOil]].map(([label,aq,oo])=>{
+  const p=100*aq/(aq+oo);return cells([label,fmt(aq),fmt(oo),fmt(p)+'%',fmt(100-p)+'%',fmt(oo/aq,3)+' : 1',`<span class="phasebar" title="水相 ${fmt(p)}%"><i style="width:${p}%"></i></span>`]);
+ });
+ $('phaseDetails').innerHTML='<div class="scroll">'+table(['位置','水相 µL/h','油相 µL/h','水相占比','油相占比','油 : 水','相组成'],phaseRows)+'</div><p class="note"><span class="key"><i style="background:#238879"></i>水相</span><span class="key"><i style="background:#d3a15e"></i>油相</span>注射后的水相包含原液滴和注入试剂。</p><div class="callout">预计过滴频率 '+fmt(v.hz,1)+' 滴/s；注射出口总流量 '+fmt(feed+inj+oil)+' µL/h。</div>';
+ const ds=[...new Set([39,40,41,42,d])].sort((a,b)=>a-b);
+ const lengthRows=ds.map(x=>{
+  const z=oneDrop(x,r,water,inj);
+  return cells([fmt(x),fmt(z.before),fmt(axial(z.before,picW,picH).length),fmt(z.after),fmt(axial(z.after,w,h).length)],x===d?'current':'');
+ });
+ $('lengthTable').innerHTML=table(['生成球径 µm','注射前球径 µm','注射入口长度 µm','注射后球径 µm','分选入口长度 µm'],lengthRows);
+ const rows=ds.map(x=>{const z=oneDrop(x,r,water,inj);return cells([fmt(x),fmt(volume(x)),fmt(generation(x,aq,go,1).hourly/1e4,2),fmt(z.before),fmt(z.vin),fmt(z.added),fmt(z.vout),fmt(z.after),fold===null?'—':fmt(fold,2)],x===d?'current':'')});
+ $('compareDetails').innerHTML=table(['生成 µm','生成 pL','生成 万滴/h','注射前 µm','注射前 pL','注入 pL','注射后 pL','注射后 µm','稀释倍数'],rows);
+}
+for(const b of document.querySelectorAll('[data-size]'))b.onclick=()=>{$('d').value=b.dataset.size;render()};
+function activate(btn){for(const b of document.querySelectorAll('[role=tab]')){const on=b===btn;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on}}
+for(const b of document.querySelectorAll('[role=tab]')){b.onclick=()=>activate(b);b.onkeydown=e=>{const all=[...document.querySelectorAll('[role=tab]')];const ix=all.indexOf(b);const i={ArrowRight:(ix+1)%3,ArrowLeft:(ix+2)%3,Home:0,End:2}[e.key];if(i!==undefined){e.preventDefault();activate(all[i]);all[i].focus()}}}
+$('reset').onclick=()=>{for(const el of document.querySelectorAll('input[type=number]'))el.value=el.defaultValue;$('heat').checked=false;for(const el of document.querySelectorAll('select'))el.selectedIndex=0;activate($('tab-geo'));render()};
+activate($('tab-geo'));return {render, activate};
+}
+const titles = {"en": "Droplet Chip Calculator · Generation, Picoinjection and Sorting", "zh": "液滴芯片计算器 · 生成、皮升注射与分选"};
+
+const calculators = {zh: mount_zh, en: mount_en};
+const viewport = document.getElementById('calculator');
+let activeLanguage;
+let controller;
+function currentSettings() {
+  return {
+    inputs: Array.from(viewport.querySelectorAll('input[id],select[id]'), el =>
+      [el.id, el.type === 'checkbox' ? el.checked : el.value]),
+    tab: viewport.querySelector('[role="tab"][aria-selected="true"]')?.id,
+    details: Array.from(viewport.querySelectorAll('details'), el => el.open)
+  };
+}
+function showLanguage(language) {
+  if (language === activeLanguage) return;
+  const settings = activeLanguage && currentSettings();
+  viewport.replaceChildren(document.getElementById('view-' + language).content.cloneNode(true));
+  document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+  document.title = titles[language];
+  controller = calculators[language]();
+  if (settings) {
+    for (const [key, value] of settings.inputs) {
+      const el = document.getElementById(key);
+      if (el.type === 'checkbox') el.checked = value;
+      else el.value = value;
+    }
+    if (settings.tab) controller.activate(document.getElementById(settings.tab));
+    viewport.querySelectorAll('details').forEach((el,i) => {el.open = settings.details[i]});
+  }
+  controller.render();
+  activeLanguage = language;
+}
+function requestedLanguage() {
+  const option = new URL(location.href).searchParams.get('lang');
+  if (option === 'zh' || option === 'en') return option;
+  return /^en/i.test(navigator.language) ? 'en' : 'zh';
+}
+viewport.addEventListener('input', () => controller.render());
+viewport.addEventListener('click', event => {
+  const button = event.target.closest('button[data-lang]');
+  if (!button || button.dataset.lang === activeLanguage) return;
+  const language = button.dataset.lang;
+  showLanguage(language);
+  const url = new URL(location.href);
+  url.searchParams.set('lang', language);
+  try { history.replaceState(null, '', url.href); } catch {}
+  viewport.querySelector('[data-lang="' + language + '"]').focus({preventScroll:true});
+});
+window.addEventListener('popstate', () => showLanguage(requestedLanguage()));
+showLanguage(requestedLanguage());
+</script>
+</body></html>

@@ -1,10 +1,10 @@
 # Droplet Chip Calculator · 液滴芯片计算器
 
-A bilingual, offline calculator for droplet generation, picoinjection and fluorescence-activated droplet sorting (FADS).
+**[打开中文版计算器](https://feeuoo.github.io/Droplet-Calculator/?lang=zh) · [Open the English calculator](https://feeuoo.github.io/Droplet-Calculator/?lang=en)**
 
-Download the project using **Code → Download ZIP**, extract the files, then open **[index.html](index.html)** for English or **[zh.html](zh.html)** for Chinese in a browser. Use the language link in the header to switch versions. Each page runs locally with JavaScript and has no external dependencies.
+在网页右上角点击 **中文 / English** 即可切换语言。已经输入的实验参数和当前选中的计算明细会保留。需要离线使用时，下载项目并解压，用浏览器打开 `index.html`。
 
-通过 **Code → Download ZIP** 下载并解压项目，用浏览器打开 **[zh.html](zh.html)** 即可使用中文版，或打开 **[index.html](index.html)** 使用英文版。两个页面均支持离线计算。切换语言会恢复该语言页面的默认输入。
+Use **中文 / English** at the top of the calculator to switch languages while keeping your experimental settings and selected results tab. To use it offline, download the project, unzip it and open `index.html` in your browser.
 
 ## What you can calculate
 
